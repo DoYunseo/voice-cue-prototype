@@ -1,0 +1,5 @@
+-r requirements.txt
+# Qwen3-TTS (Apple Silicon MPS). transformers==4.57.3 등 버전이 고정돼서 같이 설치돼요
+qwen-tts
+# Supertonic 3 (로컬 CPU). 보관된 저장소의 고정 커밋
+supertonic @ git+https://github.com/supertone-oss-archive/supertonic-py.git@df0f9686dac7fbbde391b759e2ee5286a3737622

@@ -1,0 +1,8 @@
+# 공통 (macOS say 기준선, 후처리, 음향 측정, 듣기 페이지)
+numpy
+soundfile
+pyyaml
+requests
+python-dotenv
+praat-parselmouth
+pyloudnorm

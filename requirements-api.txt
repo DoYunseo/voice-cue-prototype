@@ -1,0 +1,3 @@
+-r requirements.txt
+# Gemini TTS (ElevenLabs, Typecast 는 requests 로 직접 호출해서 SDK 가 필요 없어요)
+google-genai>=2.25.0

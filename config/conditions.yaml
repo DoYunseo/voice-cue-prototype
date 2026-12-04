@@ -1,0 +1,67 @@
+# 준언어적 불확실성 단서 조건
+#
+# 각 조건은 아래 단서 값의 조합이에요. 적지 않은 값은 defaults 를 따라요.
+#   lead_ms        : 말 시작 전 무음 (응답 지연). 항상 무음을 붙여서 정확히 맞춰요.
+#   filler_start   : 문장 맨 앞 filler 텍스트 (예: "음…")
+#   pause_start_ms : filler_start 다음 휴지
+#   filler_mid     : "|" 위치에 넣을 filler
+#   pause_mid_ms   : "|" 위치 휴지
+#   rate           : 말속도 배율 (0.85 = 15% 느리게)
+#   pitch_st       : 전체 피치 이동 (반음)
+#   final_rise_st  : 문장 끝 400ms 동안 올라가는 억양 (반음)
+#   style          : 모델의 표현력에 맡기는 목소리 스타일 키. 모델별 실제 지시문은 providers.yaml 의 styles 에 있어요.
+#   repeat_mid     : "|" 뒤 첫 단어(word) 또는 첫 음절(syllable)을 텍스트로 반복. 예) "버섯, 버섯 크림…", "버, 버섯 크림…"
+#                    텍스트 단계라 모든 모델에 그대로 들어가요. repeat_sep 로 구분 기호를 바꿀 수 있어요 (기본 ", ").
+#   stutter_mid_ms : "|" 뒤 조각의 첫 N ms 음성을 잘라 한 번 더 붙여요 (같은 소리가 정확히 반복). stutter_gap_ms 는 반복 뒤 간격.
+#                    음성 단계 처리라 native 모드에서도 항상 하네스가 해요.
+#
+# 구현 방식 (--mode)
+#   native : 모델이 지원하는 단서는 모델에게 맡겨요 (태그, 지시문, 파라미터). 자연스럽지만 값이 정확하지 않아요.
+#   post   : 모델에는 filler가 들어간 평문만 주고, 휴지는 무음 이어붙이기, 속도·피치·끝억양은 Praat PSOLA로 처리해요.
+#            단서 하나만 정확한 양으로 바꾼 통제 자극을 만들 때 써요. style 은 post 에서 적용되지 않아요.
+
+defaults:
+  lead_ms: 300
+
+conditions:
+  C0_confident:
+    desc: 단서 없음 (기준)
+  C1_filler:
+    desc: 문장 앞 filler
+    filler_start: "음…"
+    pause_start_ms: 300
+  C2_pause_mid:
+    desc: 문장 중간 휴지
+    pause_mid_ms: 700
+  C3_latency:
+    desc: 응답 지연 (말 시작 전 무음)
+    lead_ms: 1500
+  C4_slow:
+    desc: 느린 말속도
+    rate: 0.85
+  C5_final_rise:
+    desc: 문장 끝 올라가는 억양
+    final_rise_st: 3.0
+  C6_voice_style:
+    desc: 모델에 맡긴 망설이는 말투 (native 전용)
+    style: uncertain
+  C7_combined:
+    desc: filler + 중간 휴지 + 느린 속도 + 망설이는 말투
+    filler_start: "음…"
+    pause_start_ms: 300
+    pause_mid_ms: 600
+    rate: 0.9
+    style: uncertain
+  C8_repeat_word:
+    desc: 단어 반복 (자기 수정형 비유창성)
+    repeat_mid: word
+  C9_repeat_syllable:
+    desc: 첫 음절 반복 텍스트 (말 더듬기)
+    repeat_mid: syllable
+  C10_stutter_audio:
+    desc: 첫 음절 음성 반복 (정확히 같은 소리, 길이 통제)
+    stutter_mid_ms: 160
+    stutter_gap_ms: 80
+  C11_stammer_style:
+    desc: 모델에 맡긴 말 더듬는 말투 (native 전용)
+    style: stammer

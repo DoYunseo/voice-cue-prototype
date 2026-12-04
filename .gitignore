@@ -1,0 +1,9 @@
+.venv/
+.env
+out/
+__pycache__/
+*.pyc
+.DS_Store
+models/
+ios/VoiceCueLab/Stimuli/*/
+xcuserdata/

@@ -1,0 +1,102 @@
+# 모델별 설정. 2026-12-03 공식 문서 기준으로 맞췄어요. 모델 이름은 바뀔 수 있으니 실패하면 여기서 고치세요.
+#
+# native : native 모드에서 이 모델이 직접 표현하는 단서. 나머지는 하네스가 후처리해요.
+#          (pause → 무음 이어붙이기, rate/pitch/final_rise → Praat PSOLA, style → 표현 불가라 manifest 에 dropped 로 기록)
+# styles : conditions.yaml 의 style 키(uncertain 등)를 모델별 지시로 바꾸는 표
+
+macos_say:            # 오프라인 기준선 + 파이프라인 점검용 (키 필요 없음)
+  voice: Yuna
+  rate_wpm: 180
+  native: [pause, rate]
+
+elevenlabs:
+  model_id: eleven_v4          # eleven_v4_turbo, eleven_v3, eleven_multilingual_v2 도 가능
+  voice_id: ""                 # python -m tts_lab voices elevenlabs 로 고르세요
+  language_code: ko
+  output_format: pcm_24000
+  voice_settings: {stability: 0.5, similarity_boost: 0.75}
+  seed: 1234
+  native: [pause, style]
+  pause_tags: {short: "[short pause]", long: "[long pause]", long_from_ms: 600}
+  styles:
+    uncertain:
+      prefix: "[hesitant, unsure]"   # v4 자유 서술 태그. 공식 목록 밖이라 결과가 일정하지 않을 수 있어요
+      mid: "[thoughtful]"             # "|" 위치 앞에 붙는 태그
+    stammer:
+      prefix: "[stammers]"           # 공식 목록 밖 자유 태그
+      mid: "[stammers]"
+
+gemini:
+  api: interactions            # interactions (최신 Gemini API) | generate_content (예전 방식)
+  model: gemini-3.8-flash-tts  # gemini-3.1-flash-tts-preview, gemini-2.5-pro-preview-tts 등
+  voice: Kore
+  native: [pause, style, rate]
+  pause_tags: {short: "<short pause>", long: "<long pause>", long_from_ms: 600}
+  base_style: "자연스러운 한국어 표준어로, AI 비서가 사용자에게 메뉴를 안내하듯 말해 주세요."
+  rate_style: {slow: "평소보다 조금 느리게 말해 주세요.", fast: "평소보다 조금 빠르게 말해 주세요."}
+  styles:
+    uncertain: "확신이 없는 듯 망설이며, 말끝을 흐리듯 조심스럽게 말해 주세요. (hesitant, unsure)"
+    stammer: "자신이 없어 살짝 말을 더듬듯이, 첫 음절을 반복하며 말해 주세요. (stammering slightly)"
+
+typecast:
+  model: ssfm-v30              # ssfm-v31 (2026-10) 도 가능
+  voice_id: ""                 # python -m tts_lab voices typecast 로 고르세요 (tc_ 로 시작)
+  language: kor
+  audio_format: wav
+  native: [style, rate, pitch]
+  styles:
+    uncertain: {emotion_type: preset, emotion_preset: tonedown, emotion_intensity: 1.2}
+  default_prompt: {emotion_type: preset, emotion_preset: normal, emotion_intensity: 1.0}
+
+qwen3_tts:                     # 로컬 (Apple Silicon MPS). 처음 실행 때 모델 약 4GB 다운로드
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  speaker: Sohee
+  language: Korean
+  device: mps                  # mps | cpu
+  dtype: float16
+  native: [style]
+  base_instruct: "차분하고 또렷한 AI 비서 말투로 말해 주세요."
+  styles:
+    uncertain: "확신이 없는 듯 망설이며 조심스럽게, 말끝을 흐리듯 말해 주세요."
+    stammer: "자신이 없어 살짝 말을 더듬듯이 말해 주세요."
+
+supertonic:                    # 로컬 CPU (ONNX), 문장당 약 1초. 모델: models/supertonic-3 (402MB)
+  model_dir: models/supertonic-3
+  voice: F1                    # 여자 F1~F5, 남자 M1~M5
+  lang: ko
+  base_speed: 1.05             # rate 단서는 이 값에 곱해져요 (권장 0.9~1.5)
+  total_steps: 8               # 5(빠름)~12(고품질)
+  native: [rate, style]
+  styles:
+    uncertain: {prefix: "<breath>", mid: "<breath>"}   # 문서에 나온 숨 태그
+    stammer: {prefix: "<breath>"}
+
+# 목소리 변형: base 모델 설정을 그대로 쓰고 적은 값만 바꿔요. 이름이 페이지의 열 이름이 돼요.
+# macOS 남자 한국어 음성(Reed, Eddy, Rocko)은 파일 저장 시 대부분 빈 음성이 나와서 뺐어요 (2026-12-04 확인)
+
+supertonic_male:
+  base: supertonic
+  voice: M1
+
+qwen3_tts_male:
+  base: qwen3_tts
+  speaker: ryan                # 남자: aiden, dylan, eric, ryan, uncle_fu (모두 영어·중국어 화자라 한국어 억양 확인 필요)
+
+# NVIDIA GPU 가 필요한 모델: synth 를 돌리면 요청이 out/remote_jobs/<이름>.jsonl 로 모이고,
+# GPU 서버에서 remote/run_jobs.py 로 생성 → import-remote 로 가져온 뒤 synth 를 다시 돌려요. (remote/README.md)
+# 두 모델 모두 목소리를 참조 음성으로 정해요. 같은 ref_wav 를 쓰면 두 모델의 목소리를 비슷하게 맞출 수 있어요.
+ming_tts:
+  model: inclusionAI/Ming-3.0-tts-0.5B   # 공식 저장소. sekkit/... 은 비공식 복사본이에요
+  language_id: ko
+  ref_wav: stimuli/ref/ko_ref.wav        # 5~15초 한국어 참조 음성 (직접 녹음하거나 다른 모델로 생성)
+  ref_text: ""                           # ref_wav 의 정확한 대본
+  native: [style]
+  styles:
+    uncertain: {prefix: "[Uhm]", mid: "[Breathing]"}   # 태그는 중국어/영어 기준 문서. 한국어 문장 안 효과는 직접 확인
+
+step_audio_editx:
+  ref_wav: stimuli/ref/ko_ref.wav
+  ref_text: ""
+  native: [style]
+  styles:
+    uncertain: {prefix: "[Uhm]", mid: "[Uhm]"}         # 기준 문장 생성(clone) 후 이 태그를 넣어 paralinguistic 편집

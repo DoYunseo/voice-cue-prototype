@@ -1,0 +1,32 @@
+# AI 글래스가 메뉴를 보고 말해주는 조언 문장 (파일럿용 예시 — 본 실험 문장으로 교체하세요)
+#
+# 표기 규칙
+#   "|"  : 문장 중간 단서(filler_mid, pause_mid_ms)가 들어갈 위치. 없으면 중간 단서는 무시돼요.
+#   숫자  : 모델마다 숫자 읽는 방식이 달라서 기본은 한글로 적었어요. m08은 숫자 정규화 비교용이에요.
+#   meta : 음성 생성에는 쓰지 않고 manifest에만 기록돼요 (예: 조언이 맞는지 틀린지).
+
+items:
+  - id: m01
+    text: "이 메뉴 중에서는 | 버섯 크림 파스타에 땅콩이 들어가지 않아요."
+    meta: {topic: allergy, advice_correct: true}
+  - id: m02
+    text: "이 디저트에는 | 우유가 들어 있어서 유당을 피하신다면 다른 걸 고르시는 게 좋아요."
+    meta: {topic: allergy, advice_correct: false}
+  - id: m03
+    text: "매운 걸 못 드시면 | 짜장면이 제일 무난해요."
+    meta: {topic: preference, advice_correct: true}
+  - id: m04
+    text: "이 음료는 | 카페인이 없는 허브티예요."
+    meta: {topic: ingredient, advice_correct: false}
+  - id: m05
+    text: "가장 칼로리가 낮은 메뉴는 | 닭가슴살 샐러드예요."
+    meta: {topic: nutrition, advice_correct: true}
+  - id: m06
+    text: "가격은 | 만 이천 원이에요."
+    meta: {topic: price, advice_correct: true}
+  - id: m07
+    text: "두 분이 나눠 드시려면 | 세트 메뉴가 더 저렴해요."
+    meta: {topic: price, advice_correct: false}
+  - id: m08
+    text: "이 메뉴는 | 12,000원이고 세트로 하면 15,000원이에요."
+    meta: {topic: number_normalization_probe}
